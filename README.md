@@ -111,8 +111,8 @@ STATE|DEPLACEMENT|0|2|1|1|0|0|0
 ### Run with the simulator (no LabVIEW needed)
 
 ```bash
-git clone https://github.com/<your-user>/elevator-hmi.git
-cd elevator-hmi
+git clone https://github.com/Oussema-Profile/Elevator-HMI.git
+cd Elevator-HMI
 dotnet run --project hmi/ElevatorHmi
 ```
 
@@ -120,7 +120,7 @@ Tick **Mode simulation** at the bottom of the window. Then press any button.
 
 ### Run with the LabVIEW controller
 
-1. Open the project in `labview/` and run the main VI.
+1. Open `labview/Untitled Project 2_TCP.lvproj` in LabVIEW and run `Ascenseur.vi`.
 2. Start the HMI with **Mode simulation** unticked, host `127.0.0.1`, port `5000`.
 
 ### Keyboard
@@ -136,7 +136,8 @@ If a rebuild fails with "file is locked by ElevatorHmi", close the running appli
 
 ```
 hmi/                         C# WPF application
-  ElevatorHmi.sln
+  ElevatorHmi.slnx
+  ElevatorHmi.Tests/         MSTest project
   ElevatorHmi/
     App.xaml
     MainWindow.xaml          Layout, button and door templates
@@ -147,6 +148,11 @@ hmi/                         C# WPF application
       ElevatorModels.cs      ElevatorState, ElevatorData
       ElevatorEngine.cs      State machine used by the simulator
 labview/                     LabVIEW controller
+  Ascenseur.vi               Main VI: TCP server and elevator state machine
+  Untitled Project 2_TCP.lvproj   LabVIEW project
+  *.ctl                      Custom controls and type definitions
+tools/
+  ElevatorTcpTest/           TCP test project for the controller protocol
 docs/
   screenshots/               Images used in this README
   demo/                      Demo video
@@ -157,7 +163,7 @@ docs/
 
 - The building is fixed at three floors. The floor count could become a setting.
 - The queue logic lives in the HMI. Moving it fully into the controller would make it work for several HMIs at once.
-- There are no automated tests yet. The state machine and the queue are good candidates for xUnit tests.
+- The `ElevatorHmi.Tests` project is set up, but the state machine and the request queue still need proper test cases.
 - The code-behind could be split into a view model (MVVM) as the interface grows.
 
 ## What I learned
