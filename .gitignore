@@ -1,0 +1,57 @@
+## Visual Studio / .NET
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+publish/
+artifacts/
+
+# NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+project.lock.json
+
+# Logs and test results
+*.log
+[Tt]est[Rr]esult*/
+*.trx
+coverage*.xml
+
+# ReSharper / Rider / VS Code
+_ReSharper*/
+*.[Rr]e[Ss]harper
+.idea/
+.vscode/
+
+# Local settings and secrets
+appsettings.Development.json
+secrets.json
+.env
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# LabVIEW
+*.aliases
+*.lvlps
+*.lvlibp
+*.vi.lock
+*.llb.bak
+*.bak

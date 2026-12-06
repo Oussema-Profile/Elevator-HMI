@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ElevatorHmi.Tests/ElevatorHmi.Tests.csproj" />
+  <Project Path="ElevatorHmi/ElevatorHmi.csproj" />
+</Solution>

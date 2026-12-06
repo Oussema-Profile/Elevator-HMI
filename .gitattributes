@@ -1,0 +1,20 @@
+# Normalise line endings for text files
+* text=auto
+*.cs text eol=crlf
+*.xaml text eol=crlf
+*.csproj text eol=crlf
+*.sln text eol=crlf
+*.md text
+
+# LabVIEW files are binary: never merge or convert them
+*.vi binary
+*.vit binary
+*.ctl binary
+*.ctt binary
+*.lvlib binary
+*.lvclass binary
+*.lvproj text
+*.llb binary
+*.aliases binary
+*.png binary
+*.jpg binary

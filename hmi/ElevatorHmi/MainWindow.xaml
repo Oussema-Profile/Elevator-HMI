@@ -1,0 +1,632 @@
+﻿<Window x:Class="ElevatorHmi.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ElevatorHmi"
+        Title="Ascenseur - IHM"
+        Width="1000" Height="1040" MinWidth="760" MinHeight="720" WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" Foreground="#E2E8F0"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Closing="Window_Closing">
+
+    <Window.Background>
+        <SolidColorBrush x:Name="BgBrush" Color="#0F172A"/>
+    </Window.Background>
+
+    <Window.Resources>
+
+        <!-- ===== Brushes ===== -->
+        <LinearGradientBrush x:Key="BezelBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#E2E8F0" Offset="0"/>
+            <GradientStop Color="#64748B" Offset="0.5"/>
+            <GradientStop Color="#1E293B" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="PlateBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#56677F" Offset="0"/>
+            <GradientStop Color="#2B374B" Offset="1"/>
+        </LinearGradientBrush>
+
+        <RadialGradientBrush x:Key="CapOffBrush" GradientOrigin="0.4,0.3" Center="0.5,0.5" RadiusX="0.75" RadiusY="0.75">
+            <GradientStop Color="#64748B" Offset="0"/>
+            <GradientStop Color="#334155" Offset="0.6"/>
+            <GradientStop Color="#1E293B" Offset="1"/>
+        </RadialGradientBrush>
+
+        <RadialGradientBrush x:Key="CapLitBrush" GradientOrigin="0.4,0.3" Center="0.5,0.5" RadiusX="0.75" RadiusY="0.75">
+            <GradientStop Color="#FFF3C4" Offset="0"/>
+            <GradientStop Color="#FBBF24" Offset="0.55"/>
+            <GradientStop Color="#B45309" Offset="1"/>
+        </RadialGradientBrush>
+
+        <RadialGradientBrush x:Key="StopCapBrush" GradientOrigin="0.4,0.3" Center="0.5,0.5" RadiusX="0.75" RadiusY="0.75">
+            <GradientStop Color="#FCA5A5" Offset="0"/>
+            <GradientStop Color="#DC2626" Offset="0.55"/>
+            <GradientStop Color="#7F1D1D" Offset="1"/>
+        </RadialGradientBrush>
+
+        <LinearGradientBrush x:Key="GlossBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FFFFFFFF" Offset="0"/>
+            <GradientStop Color="#00FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="DoorLeafBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#94A3B8" Offset="0"/>
+            <GradientStop Color="#CBD5E1" Offset="0.5"/>
+            <GradientStop Color="#7C8BA1" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="LandingLeafBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#5B6B82" Offset="0"/>
+            <GradientStop Color="#8696AD" Offset="0.5"/>
+            <GradientStop Color="#4B5A70" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="WindowGlassBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#1D4468" Offset="0"/>
+            <GradientStop Color="#0E2238" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- ===== Text styles ===== -->
+        <Style x:Key="CardLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="CardValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F1F5F9"/>
+            <Setter Property="FontSize" Value="19"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="#111C2E"/>
+            <Setter Property="BorderBrush" Value="#22304A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+        </Style>
+        <Style x:Key="Win" TargetType="Border">
+            <Setter Property="Width" Value="56"/>
+            <Setter Property="Height" Value="68"/>
+            <Setter Property="Margin" Value="6,0"/>
+            <Setter Property="Background" Value="{StaticResource WindowGlassBrush}"/>
+            <Setter Property="BorderBrush" Value="#64748B"/>
+            <Setter Property="BorderThickness" Value="3"/>
+            <Setter Property="CornerRadius" Value="2"/>
+        </Style>
+
+        <!-- ===== Round illuminated push button (cabin + landing) ===== -->
+        <Style x:Key="ElevBtn" TargetType="Button">
+            <Setter Property="Width" Value="62"/>
+            <Setter Property="Height" Value="62"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Margin" Value="4"/>
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="PressSound_Down"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="True">
+                            <Ellipse x:Name="Shadow" Fill="Black" Opacity="0.5" Margin="2,5,-2,-5">
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="6"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <Ellipse x:Name="Bezel" Fill="{StaticResource BezelBrush}"/>
+                            <Ellipse x:Name="Well" Margin="4" Fill="#050A14"/>
+                            <Ellipse x:Name="Cap" Margin="7" Fill="{StaticResource CapOffBrush}"/>
+                            <Ellipse x:Name="PressShade" Margin="7" Fill="Black" Opacity="0"/>
+                            <Ellipse x:Name="Gloss" Margin="13,10,13,0" Height="20" VerticalAlignment="Top"
+                                     Fill="{StaticResource GlossBrush}" Opacity="0.28"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Gloss" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                            <Trigger Property="local:ButtonState.IsLit" Value="True">
+                                <Setter TargetName="Cap" Property="Fill" Value="{StaticResource CapLitBrush}"/>
+                                <Setter TargetName="Cap" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#FBBF24" BlurRadius="26" ShadowDepth="0" Opacity="0.95"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="Gloss" Property="Opacity" Value="0.55"/>
+                                <Setter Property="Foreground" Value="#2B1700"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.94" ScaleY="0.94"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="Cap" Property="Margin" Value="10"/>
+                                <Setter TargetName="PressShade" Property="Margin" Value="10"/>
+                                <Setter TargetName="PressShade" Property="Opacity" Value="0.3"/>
+                                <Setter TargetName="Gloss" Property="Opacity" Value="0.08"/>
+                                <Setter TargetName="Shadow" Property="Opacity" Value="0.15"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HallBtn" TargetType="Button" BasedOn="{StaticResource ElevBtn}">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="3,2"/>
+        </Style>
+
+        <!-- ===== Emergency stop (mushroom head) ===== -->
+        <Style x:Key="StopBtn" TargetType="Button">
+            <Setter Property="Width" Value="96"/>
+            <Setter Property="Height" Value="96"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="PressSound_Down"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse Fill="Black" Opacity="0.5" Margin="2,6,-2,-6">
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="8"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <Ellipse Fill="#FACC15"/>
+                            <Ellipse Margin="5" Fill="#171717"/>
+                            <Ellipse x:Name="Cap" Margin="9" Fill="{StaticResource StopCapBrush}"/>
+                            <Ellipse x:Name="Shade" Margin="9" Fill="Black" Opacity="0"/>
+                            <Ellipse Margin="20,14,20,0" Height="22" VerticalAlignment="Top"
+                                     Fill="{StaticResource GlossBrush}" Opacity="0.3"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.92" ScaleY="0.92"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="Cap" Property="Margin" Value="12"/>
+                                <Setter TargetName="Shade" Property="Margin" Value="12"/>
+                                <Setter TargetName="Shade" Property="Opacity" Value="0.3"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== Standard command button ===== -->
+        <Style x:Key="CmdBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="PressSound_Down"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="#1E293B" BorderBrush="#3B4A63" BorderThickness="1,1,1,3"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#26354D"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#0F172A"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="1,3,1,1"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24,14,24,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Ascenseur" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC"/>
+                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                    <Ellipse x:Name="LedConn" Width="11" Height="11" Fill="Red" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtConn" Text="Déconnecté" Margin="8,0,0,0" Foreground="#94A3B8" FontSize="12"/>
+                </StackPanel>
+            </StackPanel>
+            <Border x:Name="StateBadge" Grid.Column="1" Background="#475569" CornerRadius="16" Padding="16,6" VerticalAlignment="Center">
+                <TextBlock x:Name="TxtEtat" Text="Initialisation" FontSize="15" FontWeight="Bold" Foreground="White"/>
+            </Border>
+        </Grid>
+
+        <!-- Alarm banner -->
+        <Border x:Name="AlarmBanner" Grid.Row="1" Visibility="Collapsed" Background="#7F1D1D" BorderBrush="#F87171"
+                BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,10">
+            <TextBlock x:Name="TxtMessage" Foreground="#FEE2E2" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Status strip -->
+        <UniformGrid Grid.Row="2" Columns="6" Margin="0,0,-6,10">
+            <Border Style="{StaticResource Card}" Padding="10,7" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardLabel}" FontSize="10" Text="POSITION"/>
+                    <TextBlock x:Name="TxtPosition" Style="{StaticResource CardValue}" FontSize="14" Text="RDC"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="10,7" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardLabel}" FontSize="10" Text="DESTINATION"/>
+                    <TextBlock x:Name="TxtDestination" Style="{StaticResource CardValue}" FontSize="14" Text="RDC"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="10,7" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardLabel}" FontSize="10" Text="MOTEUR"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="LedMoteur" Width="10" Height="10" Fill="#334155" VerticalAlignment="Center" Margin="0,2,6,0"/>
+                        <TextBlock x:Name="TxtMoteur" Style="{StaticResource CardValue}" FontSize="14" Text="Arrêté"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="10,7" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardLabel}" FontSize="10" Text="PORTE"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="LedPorte" Width="10" Height="10" Fill="#334155" VerticalAlignment="Center" Margin="0,2,6,0"/>
+                        <TextBlock x:Name="TxtPorte" Style="{StaticResource CardValue}" FontSize="14" Text="Fermée"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="10,7" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardLabel}" FontSize="10" Text="ALARME"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="LedAlarme" Width="10" Height="10" Fill="#334155" VerticalAlignment="Center" Margin="0,2,6,0"/>
+                        <TextBlock x:Name="TxtAlarme" Style="{StaticResource CardValue}" FontSize="14" Text="Aucune"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="10,7" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardLabel}" FontSize="10" Text="BATTERIE"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="LedBatterie" Width="10" Height="10" Fill="#334155" VerticalAlignment="Center" Margin="0,2,6,0"/>
+                        <TextBlock x:Name="TxtBatterie" Style="{StaticResource CardValue}" FontSize="14" Text="Inactive"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Building -->
+        <Viewbox Grid.Row="3" Stretch="Uniform" StretchDirection="Both" Margin="0,4">
+            <StackPanel Width="1100">
+                <Grid Height="50">
+                    <Border Width="170" Height="34" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                        Margin="450,0,0,0" Background="#334155" BorderBrush="#64748B" BorderThickness="2,2,2,0" CornerRadius="3,3,0,0">
+                        <TextBlock Text="LOCAL MACHINES" Foreground="#94A3B8" FontSize="10" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Rectangle Height="12" VerticalAlignment="Bottom" Fill="#475569"/>
+                </Grid>
+
+                <Grid x:Name="BuildingGrid">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="170"/>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="220"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="120"/>
+                        <RowDefinition Height="120"/>
+                        <RowDefinition Height="120"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Étage 2 -->
+                    <Border Grid.Row="0" Grid.ColumnSpan="5" Background="#162033" BorderBrush="#475569" BorderThickness="0,0,0,8"/>
+                    <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,8">
+                        <TextBlock x:Name="LblFloor2" Text="Étage 2" FontSize="17" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center"/>
+                        <TextBlock Text="niveau 2" FontSize="10" Foreground="#475569" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                    </StackPanel>
+                    <Border Grid.Row="0" Grid.Column="2" Background="#070C16" BorderBrush="#334155" BorderThickness="3,0,3,8"/>
+                    <Border Grid.Row="0" Grid.Column="2" Width="130" Height="100" Margin="0,10,0,10" Background="#334155"
+                        BorderBrush="#64748B" BorderThickness="3" CornerRadius="3">
+                        <UniformGrid Columns="2">
+                            <Border Background="{StaticResource LandingLeafBrush}" BorderBrush="#1E293B" BorderThickness="0,0,1,0"/>
+                            <Border Background="{StaticResource LandingLeafBrush}" BorderBrush="#1E293B" BorderThickness="1,0,0,0"/>
+                        </UniformGrid>
+                    </Border>
+                    <Border Grid.Row="0" Grid.Column="3" Margin="8,6,4,14" Background="{StaticResource PlateBrush}"
+                        BorderBrush="#94A3B8" BorderThickness="1" CornerRadius="6" Padding="6,4">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Border Background="#020617" CornerRadius="2" Padding="8,1" HorizontalAlignment="Center">
+                                <TextBlock x:Name="TxtInd2" Text="RDC" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                       Foreground="#FBBF24" HorizontalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="ALLER À" FontSize="9" FontWeight="Bold" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button x:Name="BtnL2To0" Tag="2&gt;0" Style="{StaticResource HallBtn}" Click="CallButton_Click" ToolTip="Aller à RDC">
+                                    <StackPanel>
+                                        <TextBlock Text="▼" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,-2"/>
+                                        <TextBlock Text="RDC" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnL2To1" Tag="2&gt;1" Style="{StaticResource HallBtn}" Click="CallButton_Click" ToolTip="Aller à l'étage 1">
+                                    <StackPanel>
+                                        <TextBlock Text="▼" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,-2"/>
+                                        <TextBlock Text="1" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Étage 1 -->
+                    <Border Grid.Row="1" Grid.ColumnSpan="5" Background="#1A2538" BorderBrush="#475569" BorderThickness="0,0,0,8"/>
+                    <StackPanel Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,8">
+                        <TextBlock x:Name="LblFloor1" Text="Étage 1" FontSize="17" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center"/>
+                        <TextBlock Text="niveau 1" FontSize="10" Foreground="#475569" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Grid.Column="2" Background="#070C16" BorderBrush="#334155" BorderThickness="3,0,3,8"/>
+                    <Border Grid.Row="1" Grid.Column="2" Width="130" Height="100" Margin="0,10,0,10" Background="#334155"
+                        BorderBrush="#64748B" BorderThickness="3" CornerRadius="3">
+                        <UniformGrid Columns="2">
+                            <Border Background="{StaticResource LandingLeafBrush}" BorderBrush="#1E293B" BorderThickness="0,0,1,0"/>
+                            <Border Background="{StaticResource LandingLeafBrush}" BorderBrush="#1E293B" BorderThickness="1,0,0,0"/>
+                        </UniformGrid>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="3" Margin="8,6,4,14" Background="{StaticResource PlateBrush}"
+                        BorderBrush="#94A3B8" BorderThickness="1" CornerRadius="6" Padding="6,4">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Border Background="#020617" CornerRadius="2" Padding="8,1" HorizontalAlignment="Center">
+                                <TextBlock x:Name="TxtInd1" Text="RDC" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                       Foreground="#FBBF24" HorizontalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="ALLER À" FontSize="9" FontWeight="Bold" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button x:Name="BtnL1To0" Tag="1&gt;0" Style="{StaticResource HallBtn}" Click="CallButton_Click" ToolTip="Aller à RDC">
+                                    <StackPanel>
+                                        <TextBlock Text="▼" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,-2"/>
+                                        <TextBlock Text="RDC" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnL1To2" Tag="1&gt;2" Style="{StaticResource HallBtn}" Click="CallButton_Click" ToolTip="Aller à l'étage 2">
+                                    <StackPanel>
+                                        <TextBlock Text="▲" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,-2"/>
+                                        <TextBlock Text="2" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- RDC -->
+                    <Border Grid.Row="2" Grid.ColumnSpan="5" Background="#1E2A40" BorderBrush="#475569" BorderThickness="0,0,0,8"/>
+                    <StackPanel Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,8">
+                        <TextBlock x:Name="LblFloor0" Text="RDC" FontSize="17" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center"/>
+                        <TextBlock Text="niveau 0" FontSize="10" Foreground="#475569" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                    </StackPanel>
+                    <Border Grid.Row="2" Grid.Column="2" Background="#070C16" BorderBrush="#334155" BorderThickness="3,0,3,8"/>
+                    <Border Grid.Row="2" Grid.Column="2" Width="130" Height="100" Margin="0,10,0,10" Background="#334155"
+                        BorderBrush="#64748B" BorderThickness="3" CornerRadius="3">
+                        <UniformGrid Columns="2">
+                            <Border Background="{StaticResource LandingLeafBrush}" BorderBrush="#1E293B" BorderThickness="0,0,1,0"/>
+                            <Border Background="{StaticResource LandingLeafBrush}" BorderBrush="#1E293B" BorderThickness="1,0,0,0"/>
+                        </UniformGrid>
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="3" Margin="8,6,4,14" Background="{StaticResource PlateBrush}"
+                        BorderBrush="#94A3B8" BorderThickness="1" CornerRadius="6" Padding="6,4">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Border Background="#020617" CornerRadius="2" Padding="8,1" HorizontalAlignment="Center">
+                                <TextBlock x:Name="TxtInd0" Text="RDC" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                       Foreground="#FBBF24" HorizontalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="ALLER À" FontSize="9" FontWeight="Bold" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button x:Name="BtnL0To1" Tag="0&gt;1" Style="{StaticResource HallBtn}" Click="CallButton_Click" ToolTip="Aller à l'étage 1">
+                                    <StackPanel>
+                                        <TextBlock Text="▲" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,-2"/>
+                                        <TextBlock Text="1" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnL0To2" Tag="0&gt;2" Style="{StaticResource HallBtn}" Click="CallButton_Click" ToolTip="Aller à l'étage 2">
+                                    <StackPanel>
+                                        <TextBlock Text="▲" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,-2"/>
+                                        <TextBlock Text="2" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Row="0" Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                        <Border Style="{StaticResource Win}"/>
+                    </StackPanel>
+
+                    <!-- Shaft layer: cabin moves over the landing doors -->
+                    <Canvas Grid.Column="2" Grid.Row="0" Grid.RowSpan="3" ClipToBounds="True" Panel.ZIndex="5">
+                        <Border x:Name="ElevatorCabin" Canvas.Left="20" Canvas.Top="250" Width="130" Height="100"
+                            CornerRadius="3" BorderThickness="3" Background="#1E293B">
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#E2E8F0" Offset="0"/>
+                                    <GradientStop Color="#64748B" Offset="0.5"/>
+                                    <GradientStop Color="#CBD5E1" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="26"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Suspension cable -->
+                                <Rectangle Width="6" Height="400" VerticalAlignment="Top" HorizontalAlignment="Center"
+                                       Margin="0,-403,0,0" Fill="#64748B"/>
+
+                                <!-- In-cabin display -->
+                                <Border Grid.Row="0" Background="#020617" CornerRadius="2" Margin="26,3,26,2">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtCabinArrow" Text="" FontSize="12" Foreground="#FBBF24" Margin="0,0,4,0"
+                                               VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtCabinFloor" Text="RDC" FontFamily="Consolas" FontSize="15"
+                                               FontWeight="Bold" Foreground="#FBBF24" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Doors -->
+                                <Grid Grid.Row="1" Margin="6,0,6,6" ClipToBounds="True">
+                                    <Border>
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#FDE9A8" Offset="0"/>
+                                                <GradientStop Color="#C9A25A" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Rectangle Height="3" VerticalAlignment="Center" Fill="#8A6A2F" Opacity="0.7"/>
+                                    </Border>
+                                    <Border Width="56" HorizontalAlignment="Left" Background="{StaticResource DoorLeafBrush}"
+                                        BorderBrush="#475569" BorderThickness="0,0,1,0">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform x:Name="DoorLeftShift"/>
+                                        </Border.RenderTransform>
+                                    </Border>
+                                    <Border Width="56" HorizontalAlignment="Right" Background="{StaticResource DoorLeafBrush}"
+                                        BorderBrush="#475569" BorderThickness="1,0,0,0">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform x:Name="DoorRightShift"/>
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Canvas>
+                </Grid>
+                <Rectangle Height="10" Fill="#334155"/>
+            </StackPanel>
+        </Viewbox>
+
+        <!-- Queue -->
+        <TextBlock x:Name="TxtQueue" Grid.Row="4" Margin="0,8,0,0" FontSize="13" FontWeight="SemiBold" Foreground="#FBBF24"
+                   HorizontalAlignment="Center" Text="File d'attente : vide"/>
+
+        <!-- Cabin panel + emergency -->
+        <Border Grid.Row="5" Margin="0,8,0,0" Background="{StaticResource PlateBrush}" BorderBrush="#94A3B8" BorderThickness="1"
+                CornerRadius="10" Padding="16,8" HorizontalAlignment="Center">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="DANS LA CABINE" Foreground="#CBD5E1" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="BtnFloor0" Tag="0" Style="{StaticResource ElevBtn}" Width="56" Height="56" Content="RDC" FontSize="15" Click="CallButton_Click"/>
+                        <Button x:Name="BtnFloor1" Tag="1" Style="{StaticResource ElevBtn}" Width="56" Height="56" Content="1" FontSize="20" Click="CallButton_Click"/>
+                        <Button x:Name="BtnFloor2" Tag="2" Style="{StaticResource ElevBtn}" Width="56" Height="56" Content="2" FontSize="20" Click="CallButton_Click"/>
+                    </StackPanel>
+                </StackPanel>
+                <Rectangle Width="1" Fill="#94A3B8" Opacity="0.5" Margin="18,6"/>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
+                    <TextBlock Text="URGENCE" Foreground="#CBD5E1" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,2"/>
+                    <Button x:Name="BtnStop" Style="{StaticResource StopBtn}" Width="70" Height="70" FontSize="12" Content="STOP" Click="BtnStop_Click"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <Button x:Name="BtnPower" Style="{StaticResource CmdBtn}" Content="Perte d'alimentation" Click="BtnPower_Click"/>
+                    <Button x:Name="BtnReset" Style="{StaticResource CmdBtn}" Content="RESET" Click="BtnReset_Click"/>
+                    <CheckBox x:Name="ChkSound" Content="Sons des boutons" IsChecked="True" Foreground="#CBD5E1"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Feedback -->
+        <TextBlock x:Name="TxtFeedback" Grid.Row="6" Margin="0,8,0,6" FontSize="12" Foreground="#94A3B8"
+                   TextWrapping="Wrap" HorizontalAlignment="Center" Text="Prêt."/>
+
+        <!-- Log + settings -->
+        <StackPanel Grid.Row="7">
+            <Border Background="#0B1220" BorderBrush="#22304A" BorderThickness="1" CornerRadius="8" Margin="0,0,0,8">
+                <TextBox x:Name="TxtLog" IsReadOnly="True" Background="Transparent" BorderThickness="0" Height="84"
+                         Foreground="#94A3B8" FontFamily="Consolas" FontSize="11" Padding="10,6"
+                         VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+            </Border>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="Hôte" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
+                <TextBox x:Name="TxtHost" Width="120" Text="127.0.0.1" VerticalContentAlignment="Center" Padding="4,3"/>
+                <TextBlock Text="Port" VerticalAlignment="Center" Foreground="#94A3B8" Margin="14,0,6,0"/>
+                <TextBox x:Name="TxtPort" Width="60" Text="5000" VerticalContentAlignment="Center" Padding="4,3"/>
+                <Button x:Name="BtnApplySettings" Style="{StaticResource CmdBtn}" Content="Appliquer" Margin="14,0,0,0" Padding="14,4" Click="BtnApplySettings_Click"/>
+                <CheckBox x:Name="ChkSimulation" Content="Mode simulation" Foreground="#CBD5E1" VerticalAlignment="Center"
+                          Margin="16,0,0,0" Checked="ChkSimulation_Changed" Unchecked="ChkSimulation_Changed"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
