@@ -12,7 +12,7 @@ This project connects two worlds that rarely meet in a student or junior portfol
 
 | Overview | 
 |---|
-| ![Elevator HMI overview](docs/screenshots/01-overview.png) |
+[▶ Watch the Project Demo](docs/demo/Elevator HMI Demo.mp4) 
 
 ## What it does
 
