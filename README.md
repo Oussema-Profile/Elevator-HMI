@@ -43,8 +43,7 @@ This project connects two worlds that rarely meet in a student or junior portfol
 The HMI polls `STATUS` every 500 ms and never trusts a single reply: a command is followed by a short hold so that a late, outdated status cannot undo what the user just did.
 
 ## Controller state machine
-![Controller state machine](docs/screenshots/Controller State Machine.png) 
-
+[![Controller State Machine](docs/screenshots/Controller%20State%20Machine.png)](docs/screenshots/Controller%20State%20Machine.png)
 Priorities: power loss beats emergency stop, which beats normal operation. In degraded mode the cabin goes to the ground floor at half speed with the backup battery.
 
 ## Communication protocol
