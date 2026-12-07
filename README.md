@@ -38,42 +38,12 @@ This project connects two worlds that rarely meet in a student or junior portfol
 | **Industrial integration** | LabVIEW controller and C# client agree on one documented protocol | `labview/`, protocol below |
 
 ## Architecture
-
-```mermaid
-flowchart LR
-    subgraph HMI["C# WPF application"]
-        UI["MainWindow<br/>buttons, building, log"]
-        Q["Request queue<br/>and scheduling"]
-        C["ElevatorClient<br/>TCP, one command per connection"]
-        UI --> Q --> C
-    end
-    C -- "FLOORn / STOP / POWER / RESET / STATUS" --> L["LabVIEW controller<br/>port 5000"]
-    C -. "same protocol" .-> S["Built-in simulator<br/>ElevatorEngine, port 5001"]
-    L -- "STATE|..." --> C
-    S -. "STATE|..." .-> C
-```
+![Architecture overview](docs/screenshots/Architecture.png) 
 
 The HMI polls `STATUS` every 500 ms and never trusts a single reply: a command is followed by a short hold so that a late, outdated status cannot undo what the user just did.
 
 ## Controller state machine
-
-```mermaid
-stateDiagram-v2
-    [*] --> INIT
-    INIT --> ATTENTE
-    ATTENTE --> DEPLACEMENT: floor request
-    ATTENTE --> PORTE_OUVERTE: request for current floor
-    DEPLACEMENT --> PORTE_OUVERTE: floor reached
-    PORTE_OUVERTE --> PORTE_FERMEE: after 3 s
-    PORTE_FERMEE --> ATTENTE
-    ATTENTE --> ARRET_URGENCE: emergency stop
-    DEPLACEMENT --> ARRET_URGENCE: emergency stop
-    ATTENTE --> MODE_DEGRADE: power loss
-    DEPLACEMENT --> MODE_DEGRADE: power loss
-    MODE_DEGRADE --> EVACUATION: ground floor reached
-    EVACUATION --> INIT: power back
-    ARRET_URGENCE --> INIT: reset
-```
+![Controller state machine](docs/screenshots/Architecture.png) 
 
 Priorities: power loss beats emergency stop, which beats normal operation. In degraded mode the cabin goes to the ground floor at half speed with the backup battery.
 
