@@ -7,14 +7,11 @@
 This project connects two worlds that rarely meet in a student or junior portfolio: an industrial-style **controller written in LabVIEW** and a modern **desktop HMI written in C#**. The HMI shows a live building cross-section, lets the user call the elevator from every floor, and reacts to faults such as an emergency stop or a power loss. A built-in **simulator** reproduces the controller, so the project runs on any Windows PC without LabVIEW.
 
 ## 🎥 Project Demonstration
-
-<video width="100%" controls>
+[
+[<video width="100%" controls>
   <source src="docs/demo/Elevator%20HMI%20Demo.mp4" type="video/mp4">
   Your browser does not support video playback.
-</video>
-
-| Overview | 
-|---|
+</video>](https://github.com/user-attachments/assets/229499d3-b617-48be-987e-a6bd1b571f93)
 
 ## What it does
 
